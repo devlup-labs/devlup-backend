@@ -16,8 +16,8 @@ async def create_member(
     member_name: str = Form(...),
     member_roll_number: str = Form(...),
     member_designation: str = Form(...),
-    member_tag: str = Form(...),
-    member_about: str = Form(...),
+    member_tag: str = Form(""),
+    member_about: str = Form(""),
     member_github_id: str = Form(None),
     member_linkedin: str = Form(None),
     member_email: str = Form(None),
@@ -203,7 +203,11 @@ def add_comment(member_id: str, data: dict):
 
 
 @router.delete("/comment/{member_id}/{index}")
-def delete_comment(member_id: str, index: int):
+def delete_comment(
+    member_id: str,
+    index: int,
+    admin=Depends(admin_required),
+):
 
     hidden = main_db_sync.team_hidden.find_one(
         {"member_id": member_id}
