@@ -178,7 +178,9 @@ def create_hidden(
 
 ):
 
-    main_db_sync.team_hidden.insert_one(hidden.model_dump())
+    hidden_data = hidden.model_dump()
+    hidden_data["member_id"] = member_id
+    main_db_sync.team_hidden.insert_one(hidden_data)
 
     return {
         "success": True,
@@ -255,8 +257,8 @@ async def update_member(
     member_name: str = Form(None),
     member_roll_number: str = Form(None),
     member_designation: str = Form(None),
-    member_tag: str = Form(None),
-    member_about: str = Form(None),
+    member_tag: str = Form(""),
+    member_about: str = Form(""),
     member_github_id: str = Form(None),
     member_linkedin: str = Form(None),
     member_email: str = Form(None),
@@ -388,9 +390,11 @@ def save_hidden(
 
 ):
 
+    hidden_data = hidden.model_dump()
+    hidden_data["member_id"] = member_id
     main_db_sync.team_hidden.update_one(
         {"member_id": member_id},
-        {"$set": hidden.model_dump()},
+        {"$set": hidden_data},
         upsert=True
     )
 

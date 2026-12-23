@@ -24,18 +24,18 @@ async def create_podcast(
 
 ):
 
+    if podcast_file is None and not podcast_external_url:
+        raise HTTPException(
+            status_code=400,
+            detail="Either podcast file or external link is required"
+        )
+
     thumbnail_url = upload_image(thumbnail)
 
     podcast_media_url = None
 
     if podcast_file is not None:
-      podcast_media_url = upload_media(podcast_file)
-
-    if podcast_file is None and not podcast_external_url:
-     raise HTTPException(
-        status_code=400,
-        detail="Either podcast file or external link is required"
-    )
+        podcast_media_url = upload_media(podcast_file)
 
     generated_id = str(uuid.uuid4())
 
