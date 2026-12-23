@@ -30,15 +30,3 @@ class MemberHidden(BaseModel):
     member_hidden_quote: Optional[str] = None
     member_hidden_contributions: Optional[List[Contribution]] = None
     member_hidden_comments: Optional[List[str]] = None
-
-
-#  Member Details (for /team/{member_id, code})
-class MemberDetails(BaseModel):
-    member_id: str
-    member_hidden_contributions: List[Contribution]
-
-
-#  Combined Response Model
-class MemberFull(BaseModel):
-    member: Member
-    hidden: Optional[MemberHidden] = None
