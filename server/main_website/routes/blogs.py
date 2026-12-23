@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException, status, UploadFile, File, Form
+from fastapi import APIRouter, HTTPException, status, UploadFile, File, Form, Depends
+from server.main_website.auth import admin_required
 from server.core.database import main_db_sync
 from server.main_website.models.blog_models import Blog
 from server.main_website.controllers.image import upload_image
-from server.main_website.controllers.media import upload_media
 import uuid
 
 router = APIRouter(prefix="/blogs", tags=["Blogs"])
@@ -13,28 +13,21 @@ router = APIRouter(prefix="/blogs", tags=["Blogs"])
 async def create_blog(
 
     blog_title: str = Form(...),
-    blog_subtitle: str = Form(...),
+    blog_subtitle: str = Form(None),
     blog_tags: str = Form(...),
 
     blog_author: str = Form(...),
     blog_date: str = Form(...),
 
-    blog_type: str = Form(...),
+    blog_author_instagram: str = Form(None),
+    blog_author_github: str = Form(None),
+    blog_author_linkedin: str = Form(None),
 
     blog_content: str = Form(None),
-
-    blog_external_url: str = Form(None),
-    blog_media: UploadFile = File(None),
 
     thumbnail: UploadFile = File(...)
 
 ):
-    
-    media_url = None
-
-    if blog_media is not None:
-      media_url = upload_media(blog_media)
-
     thumbnail_url = upload_image(thumbnail)
 
     generated_id = str(uuid.uuid4())
@@ -53,10 +46,10 @@ async def create_blog(
         blog_thumbnail=thumbnail_url,
         blog_author=blog_author,
         blog_date=blog_date,
-        blog_type=blog_type,
+        blog_author_instagram=blog_author_instagram,
+        blog_author_github=blog_author_github,
+        blog_author_linkedin=blog_author_linkedin,
         blog_content=blog_content,
-        blog_media_url=media_url,
-        blog_external_url=blog_external_url
     )
 
     main_db_sync.blogs.insert_one(blog.model_dump())
@@ -78,8 +71,6 @@ def get_blogs():
             {
                 "_id": 0,
                 "blog_content": 0,
-                "blog_media_url": 0,
-                "blog_external_url": 0
             }
         )
     )
@@ -89,6 +80,19 @@ def get_blogs():
         "data": blogs,
         "message": "Blogs fetched"
     }
+
+
+# UPLOAD inline blog content image (Cloudinary)
+@router.post("/upload-image")
+async def upload_blog_image(
+    image: UploadFile = File(...),
+    admin=Depends(admin_required),
+):
+    if not image.content_type or not image.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image files are allowed")
+
+    image_url = upload_image(image)
+    return {"success": True, "url": image_url}
 
 
 # GET single blog
@@ -126,12 +130,11 @@ async def update_blog(
     blog_author: str = Form(None),
     blog_date: str = Form(None),
 
-    blog_type: str = Form(None),
+    blog_author_instagram: str = Form(None),
+    blog_author_github: str = Form(None),
+    blog_author_linkedin: str = Form(None),
 
     blog_content: str = Form(None),
-
-    blog_external_url: str = Form(None),
-    blog_media: UploadFile = File(None),
 
     thumbnail: UploadFile = File(None)
 
@@ -170,20 +173,17 @@ async def update_blog(
     if blog_date is not None:
         update_data["blog_date"] = blog_date
 
-    if blog_type is not None:
-        update_data["blog_type"] = blog_type
+    if blog_author_instagram is not None:
+        update_data["blog_author_instagram"] = blog_author_instagram
+
+    if blog_author_github is not None:
+        update_data["blog_author_github"] = blog_author_github
+
+    if blog_author_linkedin is not None:
+        update_data["blog_author_linkedin"] = blog_author_linkedin
 
     if blog_content is not None:
         update_data["blog_content"] = blog_content
-
-    if blog_external_url is not None:
-        update_data["blog_external_url"] = blog_external_url
-
-    if blog_media is not None:
-
-        media_url = upload_media(blog_media)
-
-        update_data["blog_media_url"] = media_url
 
     if thumbnail is not None:
 

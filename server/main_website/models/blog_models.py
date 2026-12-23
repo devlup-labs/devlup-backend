@@ -5,24 +5,18 @@ from typing import List, Optional
 class BlogPreview(BaseModel):
     blog_id: Optional[str] = None
     blog_title: str
-    blog_subtitle: str
+    blog_subtitle: Optional[str] = None
     blog_tags: List[str]
     blog_thumbnail: str
     blog_author: str
     blog_date: str
+    blog_author_instagram: Optional[str] = None
+    blog_author_github: Optional[str] = None
+    blog_author_linkedin: Optional[str] = None
 
 
 class Blog(BlogPreview):
-
-    # internal or external
-    blog_type: str
-
-    # INTERNAL BLOG
     blog_content: Optional[str] = None
-    blog_media_url: Optional[str] = None
-
-    # EXTERNAL BLOG
-    blog_external_url: Optional[str] = None
 
 
 class Comment(BaseModel):
