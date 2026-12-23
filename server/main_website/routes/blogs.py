@@ -14,7 +14,7 @@ async def create_blog(
 
     blog_title: str = Form(...),
     blog_subtitle: str = Form(None),
-    blog_tags: str = Form(...),
+    blog_tags: str = Form(""),
 
     blog_author: str = Form(...),
     blog_date: str = Form(...),
@@ -124,7 +124,7 @@ async def update_blog(
     blog_id: str,
 
     blog_title: str = Form(None),
-    blog_subtitle: str = Form(None),
+    blog_subtitle: str = Form(""),
     blog_tags: str = Form(None),
 
     blog_author: str = Form(None),

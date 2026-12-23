@@ -16,7 +16,7 @@ async def create_podcast(
     podcast_author: str = Form(...),
     podcast_date: str = Form(...),
 
-    podcast_tags: str = Form(...),
+    podcast_tags: str = Form(""),
 
     thumbnail: UploadFile = File(...),
     podcast_file: UploadFile = File(None),
