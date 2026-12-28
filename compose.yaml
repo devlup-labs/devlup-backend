@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: .
+    image: ${BACKEND_IMAGE:-devlup-backend:staging}
+    env_file:
+      - ${BACKEND_ENV_FILE:-.env}
+    environment:
+      PORT: "10000"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:10000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:10000/health', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
