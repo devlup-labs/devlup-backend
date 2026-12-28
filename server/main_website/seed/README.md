@@ -7,7 +7,7 @@
 Make sure `devlup-backend/.env` contains:
 
 ```env
-MONGO_URI=<your-mongo-connection-string>
+MAIN_MONGO_URI=<your-main-website-connection-string>
 MAIN_DB_NAME=<your-main-db-name>
 MAIN_ADMIN_USERNAME=<admin-email>
 MAIN_ADMIN_PASSWORD=<admin-password>
